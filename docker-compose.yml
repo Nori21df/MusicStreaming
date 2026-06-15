@@ -1,0 +1,39 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: spotify
+      POSTGRES_PASSWORD: spotify
+      POSTGRES_DB: spotify
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U spotify -d spotify"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    # Uncomment to inspect the DB from the host:
+    # ports:
+    #   - "5432:5432"
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: "postgresql://spotify:spotify@db:5432/spotify?schema=public"
+      MUSIC_DIR: "/music"
+      SCAN_SECRET: "change-me-to-a-long-random-string"
+      NODE_ENV: "production"
+      NEXT_TELEMETRY_DISABLED: "1"
+    ports:
+      - "3000:3000"
+    volumes:
+      # Point the left-hand side at YOUR music folder. Mounted read-only.
+      - ./music:/music:ro
+
+volumes:
+  db-data:

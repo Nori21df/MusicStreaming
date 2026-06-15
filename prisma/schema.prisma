@@ -1,0 +1,22 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Local Windows dev uses SQLite (zero-install). Production/Docker uses PostgreSQL.
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+/// A single indexed audio file from the music library.
+model Track {
+  id          String   @id @default(cuid())
+  displayName String
+  fileName    String   @unique
+  duration    Float    @default(0)
+  size        Int
+  createdAt   DateTime @default(now())
+
+  @@index([displayName])
+  @@index([createdAt])
+}
